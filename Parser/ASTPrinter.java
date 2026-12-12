@@ -1,6 +1,6 @@
 package Parser;
 
-class ASTPrinter {
+public class ASTPrinter {
 
     void print(Program program) {
         line(0, "Program");
@@ -91,26 +91,26 @@ class ASTPrinter {
     void printExpression(Expression expression, int depth) {
         if (expression instanceof LiteralExpression) {
             LiteralExpression literal = (LiteralExpression) expression;
-            line(depth, "Literal: " + literal.value + " (" + literal.literalType + ")");
+            line(depth, "Literal: " + literal.value + " [" + literal.type + "]");
             return;
         }
 
         if (expression instanceof IdentifierExpression) {
             IdentifierExpression identifier = (IdentifierExpression) expression;
-            line(depth, "Identifier: " + identifier.name);
+            line(depth, "Identifier: " + identifier.name + " [" + identifier.type + ", symbol=" + identifier.symbol.id + "]");
             return;
         }
 
         if (expression instanceof UnaryExpression) {
             UnaryExpression unary = (UnaryExpression) expression;
-            line(depth, "UnaryExpression: " + unary.operator);
+            line(depth, "UnaryExpression: " + unary.operator + " [" + unary.type + "]");
             printExpression(unary.operand, depth + 1);
             return;
         }
 
         if (expression instanceof BinaryExpression) {
             BinaryExpression binary = (BinaryExpression) expression;
-            line(depth, "BinaryExpression: " + binary.operator);
+            line(depth, "BinaryExpression: " + binary.operator + " [" + binary.type + "]");
             printExpression(binary.left, depth + 1);
             printExpression(binary.right, depth + 1);
             return;
@@ -118,7 +118,7 @@ class ASTPrinter {
 
         if (expression instanceof AssignmentExpression) {
             AssignmentExpression assignment = (AssignmentExpression) expression;
-            line(depth, "AssignmentExpression");
+            line(depth, "AssignmentExpression [" + assignment.type + "]");
             line(depth + 1, "Target:");
             printExpression(assignment.target, depth + 2);
             line(depth + 1, "Value:");

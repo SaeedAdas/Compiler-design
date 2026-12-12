@@ -1,0 +1,30 @@
+package Parser;
+
+enum IROp {
+	ASSIGN,
+
+	ADD,
+	SUBTRACT,
+	MULTIPLY,
+	DIVIDE,
+	
+	LESS_THAN,
+	LESS_EQUAL,
+	GREATER_THAN,
+	GREATER_EQUAL,
+	EQUAL,
+	NOT_EQUAL,
+
+	AND,
+	OR,
+	NOT,
+	NEGATE,
+
+	INT_TO_DOUBLE,
+
+	LABEL,
+	GOTO,
+	IF_FALSE,
+
+	PRINT
+}

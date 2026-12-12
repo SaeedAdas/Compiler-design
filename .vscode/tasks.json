@@ -1,0 +1,28 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Compile and Run Compiler",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-Command",
+                "Write-Host 'Compiling...'; $files = Get-ChildItem -Path Scanner, Parser -Filter *.java -File; javac -d bin $files.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; Write-Host 'Compilation successful. Running...'; java -cp bin Parser.Main; exit $LASTEXITCODE"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "clear": true,
+                "focus": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}

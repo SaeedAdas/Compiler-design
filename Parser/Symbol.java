@@ -7,11 +7,14 @@ import java.util.HashMap;
 import java.util.ArrayList;
 
 public class Symbol {
+	static int counter = 1;
+	int id;
 	String name;
 	Type type;
 	int scopeDepth;
 
 	Symbol(String name, Type type, int scopeDepth) {
+		this.id = counter++;
 		this.name = name;
 		this.type = type;
 		this.scopeDepth = scopeDepth;

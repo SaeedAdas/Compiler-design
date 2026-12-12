@@ -1,9 +1,9 @@
 package Parser;
 
 import Scanner.TokenType;
-
 import java.util.HashMap;
 import java.util.HashSet;
+
 
 public class SemanticAnalyzer {
 
@@ -38,9 +38,15 @@ public class SemanticAnalyzer {
 	}
 
 	void analyze(Program program) {
-		for (Statement statement : program.statements) {
-			resolveStatement(statement);
-		}
+		// Pass 1: Name resolution
+    		for (Statement statement : program.statements) {
+        		resolveStatement(statement);
+    		}
+
+    		// Pass 2: Type checking
+    		for (Statement statement : program.statements) {
+        		typeCheckStatement(statement);
+    		}
 	}
 
 	void resolveStatement(Statement statement) {
@@ -51,7 +57,7 @@ public class SemanticAnalyzer {
 			Type type = declaration.type;
 
 			if (symbolTable.isDeclaredLocally(name)) {
-				throw new IllegalStateException("Variable: " + name + " was declared more than once");
+				throw new SemanticException("Variable: " + name + " was declared more than once");
 			}
 
 			if (declaration.initializer != null) {
@@ -142,7 +148,7 @@ public class SemanticAnalyzer {
 			} else if (le.literalType == TokenType.NUMBER) {
 				type = le.value.contains(".") ? Type.DOUBLE : Type.INT;
 			} else {
-				throw new IllegalStateException("");
+				throw new SemanticException("Expected a literal type. Found " + le.literalType);
 			}
 		} else if (expression instanceof IdentifierExpression) {
 			IdentifierExpression ie = (IdentifierExpression) expression;
@@ -155,9 +161,9 @@ public class SemanticAnalyzer {
 
 			if (ue.operator == TokenType.NOT && operandType != Type.BOOLEAN) {
 				// there's binary operator ~ which flips every bit. But is different from !
-				throw new IllegalStateException("Semantic error: cannot assign NOT to " + operandType);
+				throw new SemanticException("Cannot assign NOT to " + operandType);
 			} else if (ue.operator == TokenType.SUBTRACT && (operandType != Type.INT && operandType != Type.DOUBLE)) {
-				throw new IllegalStateException("Semantic error: cannot assign negative sign to " + operandType);
+				throw new SemanticException("Cannot assign negative sign to " + operandType);
 			}
 
 			type = operandType;
@@ -171,7 +177,7 @@ public class SemanticAnalyzer {
 
 			if (numericTypes.contains(operator)) {
 				if (!isNumeric(left) || !isNumeric(right)) {
-					throw new IllegalStateException("Left and right operands must be numeric");
+					throw new SemanticException("Left and right operands must be numeric");
 				}
 
 				if (returnNumeric.contains(operator)) {
@@ -181,17 +187,13 @@ public class SemanticAnalyzer {
 				}
 			} else if (booleanTypes.contains(operator)){
 				if (!isBoolean(left) || !isBoolean(right)) {
-					throw new IllegalStateException("Semantic error: left and right operands must be boolean");
+					throw new SemanticException("Left and right operands must be boolean");
 				}
 
 				type = Type.BOOLEAN;
 			} else if (operator == TokenType.EQUAL || operator == TokenType.NOT_EQUAL) {
 				if (!(isNumeric(left) && isNumeric(right)) && !(isBoolean(left) && isBoolean(right))) {
-
-					throw new IllegalStateException(
-							"Semantic error: Cannot compare "
-									+ left + " with " + right
-					);
+					throw new SemanticException("Cannot compare " + left + " with " + right);
 				}
 
 				type = Type.BOOLEAN;
@@ -206,18 +208,85 @@ public class SemanticAnalyzer {
 			Type assignedType = assign(target, value);
 
 			if (assignedType == null) {
-				throw new IllegalStateException("Semantic error: target and value have different types");
+				throw new SemanticException("Target and value have different types");
 			}
 
 			type = assignedType;
 		}
 
 		if (type == null) {
-			throw new IllegalStateException("Unsupported expression or operator");
+			throw new SemanticException("Unsupported expression or operator");
 		}
 
 		expression.type = type;
 		return type;
+	}
+
+	void typeCheckStatement(Statement statement) {
+		if (statement instanceof Declaration) {
+			Declaration declaration = (Declaration) statement;
+			
+			Type decType = declaration.type;
+			Expression initializer = declaration.initializer;
+
+			if (initializer == null) return;
+			Type expType = typeCheckExpression(initializer);
+			
+			if (assign(decType, expType) == null) throw new SemanticException("Cannot assign " + expType + " expression to " + decType);
+
+		} else if (statement instanceof IfStatement) {
+			IfStatement If = (IfStatement) statement;
+			
+			Expression condition = If.condition;
+			Statement body = If.body;
+			Statement elseBody = If.elseBody;
+			
+			Type conditionType = typeCheckExpression(condition);
+		
+			if (conditionType != Type.BOOLEAN) throw new SemanticException("Cannot assign " + conditionType + " expression to boolean");
+
+			typeCheckStatement(body);
+			
+			if (elseBody != null) typeCheckStatement(elseBody);
+			
+		} else if (statement instanceof WhileStatement) {
+			WhileStatement While = (WhileStatement) statement;
+			
+			Expression condition = While.condition;
+			Statement body = While.body;
+				
+			Type conditionType = typeCheckExpression(condition);
+		
+			if (conditionType != Type.BOOLEAN) throw new SemanticException("Cannot assign " + conditionType + " expression to boolean");
+			
+			typeCheckStatement(body);
+			
+		} else if (statement instanceof ExpressionStatement) {
+			typeCheckExpression(((ExpressionStatement) statement).expression);
+		} else if (statement instanceof PrintStatement) {
+			typeCheckExpression(((PrintStatement) statement).expression);
+		} else if (statement instanceof ForStatement) {
+			ForStatement For = (ForStatement) statement;
+			
+			Expression condition = For.condition;
+			Statement body = For.body;
+			Statement initializer = For.initializer;
+			Statement update = For.update;
+			
+			typeCheckStatement(initializer);
+
+			Type conditionType = typeCheckExpression(condition);
+			
+			if (conditionType != Type.BOOLEAN) throw new SemanticException("Cannot assign " + conditionType + " expression to boolean");
+
+			typeCheckStatement(update);
+			typeCheckStatement(body);
+			
+		} else if (statement instanceof BlockStatement) {
+			for (Statement s : ((BlockStatement) statement).statements) {
+				typeCheckStatement(s);
+			}
+		}
 	}
 
 	Type promoteNumeric(Type numeric1, Type numeric2) {
@@ -239,3 +308,5 @@ public class SemanticAnalyzer {
 		return null;
 	}
 }
+
+

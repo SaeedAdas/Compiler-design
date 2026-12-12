@@ -1,11 +1,8 @@
 package Parser;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.FileReader;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.HashMap;
+import java.util.Locale;
 
 public class SymbolTable {
 	
@@ -27,7 +24,7 @@ public class SymbolTable {
 
 	void exitScope() {
 		if (pointer <= 0) {
-			throw new IllegalStateException("Cannot exit global scope");
+			throw new SemanticException("Cannot exit global scope");
 		}
 
 		scopes.remove(pointer);
@@ -54,15 +51,38 @@ public class SymbolTable {
 				return currentScope.get(name);
 			}
 		}
-		throw new IllegalStateException();
+		throw new SemanticException("Couldn't resolve " + name);
 	}
 
 	Symbol declare(String name, Type type) {
 		Symbol symbol = new Symbol(name, type, pointer);
-		if (isDeclaredLocally(name)) throw new IllegalStateException();
+		if (isDeclaredLocally(name)) throw new SemanticException("Variable " + name + " was already declared locally");
 		allSymbols.add(symbol);
 		HashMap<String, Symbol> scope = getCurrent();
 		scope.put(name, symbol);
 		return symbol;
 	}
+
+	void dump() {
+
+    System.out.println("\n=== SYMBOL TABLE ===");
+
+    System.out.printf(
+        Locale.ROOT,
+        "%-5s %-15s %-12s %-12s%n",
+        "ID", "Name", "Type", "Scope Depth"
+    );
+
+    for (Symbol symbol : allSymbols) {
+			System.out.printf(
+				Locale.ROOT,
+				"%-5d %-15s %-12s %-12d%n",
+				symbol.id,
+				symbol.name,
+				symbol.type,
+				symbol.scopeDepth
+			);
+    	}
+	}
 }
+
