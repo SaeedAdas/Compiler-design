@@ -132,10 +132,8 @@ public class SemanticAnalyzer {
 			AssignmentExpression ae = (AssignmentExpression) expression;
 
 			resolveExpression(ae.target);
+			resolveExpression(ae.value);
 
-			if (ae.value != null) {
-				resolveExpression(ae.value);
-			}
 		}
 	}
 

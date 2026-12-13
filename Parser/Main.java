@@ -34,53 +34,31 @@ public class Main {
 			}
 		try {
 
-		//Parser parser = new Parser(tokens);
+		Parser parser = new Parser(tokens);
 
-		//Program AST = parser.parseProgram();
+		Program AST = parser.parseProgram();
 
-		//SemanticAnalyzer analyzer = new SemanticAnalyzer();
+		SemanticAnalyzer analyzer = new SemanticAnalyzer();
 
-		//analyzer.analyze(AST);
+		analyzer.analyze(AST);
 
-		//System.out.println("Semantic analysis successful.");
+		System.out.println("Semantic analysis successful.");
 
-		//ASTPrinter astprinter = new ASTPrinter();
+		ASTPrinter astprinter = new ASTPrinter();
 
 		//astprinter.print(AST);
 		
 		//analyzer.symbolTable.dump();
 
-			Quadruple quadruple1 = new Quadruple(IROp.ASSIGN);
-			quadruple1.arg1 = new Operand(OperandKind.CONSTANT, "5", Type.INT);
-			quadruple1.result = new Operand(OperandKind.VARIABLE, "x", Type.INT);
+			IRGenerator generator = new IRGenerator();
 
-			Quadruple quadruple2 = new Quadruple(IROp.ADD);
-			quadruple2.arg1 = new Operand(OperandKind.VARIABLE, "x", Type.INT);
-			quadruple2.arg2 = new Operand(OperandKind.CONSTANT, "3", Type.INT);
-			quadruple2.result = new Operand(OperandKind.TEMPORARY, "t1", Type.INT);
+			generator.generate(AST);
 
-			Quadruple quadruple3 = new Quadruple(IROp.GREATER_THAN);
-			quadruple3.arg1 = new Operand(OperandKind.TEMPORARY, "t1", Type.INT);
-			quadruple3.arg2 = new Operand(OperandKind.CONSTANT, "5", Type.INT);
-			quadruple3.result = new Operand(OperandKind.TEMPORARY, "t2", Type.BOOLEAN);
+			System.out.println("\n=== INTERMEDIATE CODE ===");
 
-			Quadruple if_false = new Quadruple(IROp.IF_FALSE);
-			if_false.arg1 = new Operand(OperandKind.TEMPORARY, "t2", Type.BOOLEAN);
-			if_false.result = new Operand(OperandKind.LABEL, "L1", Type.BOOLEAN);
-
-			Quadruple print =  new Quadruple(IROp.PRINT);
-			print.arg1 = new Operand(OperandKind.TEMPORARY, "t1", Type.INT);
-
-			Quadruple l1 = new Quadruple(IROp.LABEL);
-			l1.result = new Operand(OperandKind.LABEL, "L1", null);
-
-			System.out.println(quadruple1);
-			System.out.println(quadruple2);
-			System.out.println(quadruple3);
-			System.out.println(if_false);
-
-			System.out.println(print);
-			System.out.println(l1);
+			for (Quadruple instruction : generator.instructions) {
+				System.out.println(instruction);
+			}
 
 		} catch (ParserException | SemanticException e) {
 			System.out.println(e.getMessage());

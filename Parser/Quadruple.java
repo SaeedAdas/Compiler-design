@@ -3,7 +3,7 @@ package Parser;
 import java.util.HashMap;
 
 class Quadruple {
-	static HashMap<IROp, String> codeToString;
+	private static final HashMap<IROp, String> codeToString = new HashMap<>();
 
 	IROp operator;
 
@@ -12,8 +12,6 @@ class Quadruple {
 	Operand result;
 
 	static {
-		codeToString = new HashMap();
-
 		codeToString.put(IROp.ASSIGN, "=");
 		codeToString.put(IROp.ADD, "+");
 		codeToString.put(IROp.SUBTRACT, "-");
@@ -51,7 +49,7 @@ class Quadruple {
 			case IROp.LABEL: 
 				return "LABEL " + result;
 			case IROp.GOTO: 
-				return " GOTO " + result;
+				return "GOTO " + result;
 			default:
 				// binary operators 
 				return result + " = " + arg1 + " " + codeToString.get(operator) + " " + arg2;
